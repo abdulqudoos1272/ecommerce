@@ -4,13 +4,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import com.qudoos.ecommerce.dtos.*;
 import com.qudoos.ecommerce.entities.CouponEntity;
 import com.qudoos.ecommerce.repositories.CouponRepository;
 
-@Component
+@Service
 public class CouponService {
 
     private final CouponRepository couponRepository;

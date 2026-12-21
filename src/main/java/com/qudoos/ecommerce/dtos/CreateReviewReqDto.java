@@ -10,9 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CreateReviewReqDto {
     
-    @NotNull(message = "User Id is required")
-    private Long userId;
-
     @NotNull(message = "Product Id is required")
     private Long productId;
 

@@ -11,6 +11,10 @@ import com.qudoos.ecommerce.entities.ReviewEntity;
 @Repository
 public interface ReviewRepository extends JpaRepository<ReviewEntity,Long>{
     List<ReviewEntity> findByProductId(Long productId);
-    List<ReviewEntity> findByUserId(Long userId);
-    Optional<ReviewEntity> findByUserIdAndProductId(Long userId,Long productId);    
+
+    List<ReviewEntity> findByUserEmail(String email);
+
+    Optional<ReviewEntity> findByUserEmailAndProductId(String email, Long productId);
+
+    Optional<ReviewEntity> findByIdAndUserEmail(Long id, String email);
 }

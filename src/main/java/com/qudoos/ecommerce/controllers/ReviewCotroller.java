@@ -1,6 +1,7 @@
 package com.qudoos.ecommerce.controllers;
 
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.qudoos.ecommerce.dtos.CreateReviewReqDto;
 import com.qudoos.ecommerce.dtos.ReviewResReqDto;
@@ -42,9 +43,9 @@ public class ReviewCotroller {
         return ResponseEntity.ok(apiResponse);
     }
 
-    @GetMapping("user/{userId}")
-    public ResponseEntity<ApiResponse> getReviewsByUserId(@PathVariable (name = "userId") Long userId)throws Exception{
-        List<ReviewResReqDto> existingReviews=reviewService.getReviewsByUserId(userId);
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse> getMyReviews()throws Exception{
+        List<ReviewResReqDto> existingReviews=reviewService.getMyReviews();
         ApiResponse apiResponse=new ApiResponse(true,"Reviws against user id",existingReviews);
         return ResponseEntity.ok(apiResponse);
     }
@@ -64,8 +65,8 @@ public class ReviewCotroller {
         return ResponseEntity.ok(apiResponse);
     }
 
-    @DeleteMapping("{id}")
-    public ResponseEntity<ApiResponse> delete(@PathVariable (name="id") Long id)throws Exception{
+    @DeleteMapping("")
+    public ResponseEntity<ApiResponse> delete(@RequestParam("id") Long id)throws Exception{
         reviewService.delete(id);
         ApiResponse apiResponse=new ApiResponse(true,"Review Deleted Sucessfully",null);
         return ResponseEntity.ok(apiResponse);

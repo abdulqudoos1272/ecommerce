@@ -1,6 +1,7 @@
 package com.qudoos.ecommerce.services;
 
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
+
 import java.util.Optional;
 import java.util.List;
 import com.qudoos.ecommerce.dtos.ProductResReqDto;
@@ -14,7 +15,7 @@ import com.qudoos.ecommerce.repositories.BrandRepository;
 import com.qudoos.ecommerce.repositories.CategoryRepository;
 import com.qudoos.ecommerce.repositories.ProductRepository;
 
-@Component
+@Service
 public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;

@@ -25,9 +25,9 @@ public class WishListController {
         return ResponseEntity.ok(new ApiResponse(true, message, null));
     }
 
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<ApiResponse> getWishListByUserId(@PathVariable Long userId) {
-        List<WishListResDto> wishList = wishListService.getWishListByUserId(userId);
+    @GetMapping("/user")
+    public ResponseEntity<ApiResponse> getWishList() {
+        List<WishListResDto> wishList = wishListService.getWishList();
         return ResponseEntity.ok(new ApiResponse(true, "Your WishList", wishList));
     }
 }

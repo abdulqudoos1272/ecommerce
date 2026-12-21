@@ -8,5 +8,9 @@ import java.util.Optional;
 
 @Repository
 public interface PaymentRepository extends JpaRepository<PaymentEntity,Long>{
-    Optional<PaymentEntity> findOrderById(Long orderId);
+    Optional<PaymentEntity> findByIdAndUserEmail(Long orderId,String email);
+    Optional<PaymentEntity>findByOrderId(Long id);
+
+    Optional<PaymentEntity> findByOrderIdAndOrderUserEmail(
+            Long orderId, String email);
 }

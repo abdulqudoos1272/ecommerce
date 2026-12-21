@@ -9,4 +9,8 @@ import com.qudoos.ecommerce.entities.WishListEntity;
 public interface WishListRepository extends JpaRepository<WishListEntity, Long> {
     List<WishListEntity> findByUserId(Long userId);
     Optional<WishListEntity> findByUserIdAndProductId(Long userId, Long productId);
+
+    List<WishListEntity> findByUserEmail(String email);
+
+    Optional<WishListEntity>findByUserEmailAndProductId(String email,Long id);
 }

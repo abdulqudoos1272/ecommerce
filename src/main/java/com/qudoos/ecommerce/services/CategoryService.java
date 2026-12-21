@@ -2,7 +2,7 @@ package com.qudoos.ecommerce.services;
 
 import java.util.List;
 import java.util.Optional;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import com.qudoos.ecommerce.dtos.CategoryResReqDto;
 import com.qudoos.ecommerce.dtos.CreateCategoryReqDto;
@@ -11,7 +11,7 @@ import com.qudoos.ecommerce.entities.CategoryEntity;
 import com.qudoos.ecommerce.repositories.CategoryRepository;
 import java.util.stream.Collectors;
 
-@Component
+@Service
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;

@@ -1,6 +1,7 @@
 package com.qudoos.ecommerce.controllers;
 
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.qudoos.ecommerce.dtos.CreatePaymentReqDto;
@@ -34,8 +35,8 @@ public class PaymentController {
         return ResponseEntity.ok(apiResponse);
     }
     
-    @GetMapping("/order/{orderId}")
-    public ResponseEntity<ApiResponse> getByOrderId(@PathVariable(name = "orderId") Long orderId) throws Exception {
+    @GetMapping("/order")
+    public ResponseEntity<ApiResponse> getByOrderId(@RequestParam("id") Long orderId) throws Exception {
         PaymentResReqDto payment = paymentService.getOrderById(orderId);
         ApiResponse apiResponse=new ApiResponse(true,"Payment for this order",payment);
         return ResponseEntity.ok(apiResponse);

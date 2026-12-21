@@ -10,13 +10,11 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CreateCartItemReqDto {
-    @NotNull(message =  "User id is required")
-    private Long userId;
 
     @NotNull(message = "Product id is required")
     private Long productId;
 
     @NotNull(message = "Quantity cannot be null")
     @Min(value = 1,message = "Quantity must be atleat 1")
-    private int quantity;
+    private Integer quantity;
 }

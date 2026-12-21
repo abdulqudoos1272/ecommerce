@@ -9,9 +9,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ToggleWishlistReqDto {
 
-    @NotNull(message = "User is required")
-    private Long userId;
-
     @NotNull(message = "Product is required")
     private Long productId;
 }

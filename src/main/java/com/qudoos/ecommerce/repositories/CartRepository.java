@@ -8,6 +8,6 @@ import org.springframework.stereotype.Repository;
 import com.qudoos.ecommerce.entities.CartEntity;
 
 @Repository
-public interface CartRepository extends JpaRepository<CartEntity,Long>{
-    Optional<CartEntity> findByUserId(Long id);    
+public interface CartRepository extends JpaRepository<CartEntity,Long>{ 
+    Optional<CartEntity> findByUserEmail(String email);
 }

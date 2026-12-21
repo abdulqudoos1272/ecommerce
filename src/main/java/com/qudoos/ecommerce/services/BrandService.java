@@ -1,6 +1,6 @@
 package com.qudoos.ecommerce.services;
 
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,7 +13,7 @@ import com.qudoos.ecommerce.entities.BrandEntity;
 import com.qudoos.ecommerce.repositories.BrandRepository;
 
 
-@Component
+@Service
 public class BrandService {
     private final BrandRepository brandRepository;
     public BrandService(BrandRepository brandRepository){

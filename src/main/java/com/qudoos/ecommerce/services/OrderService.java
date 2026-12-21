@@ -7,7 +7,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.springframework.stereotype.Component;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
 
 import com.qudoos.ecommerce.dtos.CreateOrderReqDto;
 import com.qudoos.ecommerce.dtos.OrderItemResReqDto;
@@ -24,7 +26,7 @@ import com.qudoos.ecommerce.repositories.CartItemRepository;
 
 import jakarta.transaction.Transactional;
 
-@Component
+@Service
 public class OrderService {
     private final ProductRepository productRepository;
     private final OrderItemRepository orderItemRepository;
@@ -46,12 +48,15 @@ public class OrderService {
 
     @Transactional
     public OrderResReqDto placeOrder(CreateOrderReqDto createOrderReqDto)throws Exception{
-        CartEntity cartEntity=cartService.getOrCreate(createOrderReqDto.getUserId());
+
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        CartEntity cartEntity=cartService.getOrCreate();
         List<CartItemEntity> existingCartItems=cartItemRepository.findByCartId(cartEntity.getId());
         if(existingCartItems.isEmpty()){
             throw new Exception("Cart is Empty");
         }
-        Optional<AddressEntity> address=addressRepository.findById(createOrderReqDto.getAddressId());
+        Optional<AddressEntity> address=addressRepository.findByIdAndUserEmail(createOrderReqDto.getAddressId(),email);
         if(address.isEmpty()){
             throw new Exception("Address cannot Exists");
         }
@@ -91,6 +96,7 @@ public class OrderService {
         return response(orderEntity);
     }
 
+     @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public OrderResReqDto getbyOrderId(Long id)throws Exception{
         Optional<OrderEntity> existingOrder=orderRepository.findById(id);
         if(!(existingOrder.isPresent())){
@@ -99,8 +105,9 @@ public class OrderService {
         return response(existingOrder.get());
     }
 
-    public List<OrderResReqDto> getByUserId(Long userId)throws Exception{
-        List<OrderEntity> existingOrdr=orderRepository.findByUserId(userId);
+    public List<OrderResReqDto> getAll()throws Exception{
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<OrderEntity> existingOrdr=orderRepository.findByUserEmail(email);
         return existingOrdr.stream().map(this::response).collect(Collectors.toList());
     }
 

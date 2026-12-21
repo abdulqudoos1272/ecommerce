@@ -3,13 +3,16 @@ package com.qudoos.ecommerce.services;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import org.springframework.stereotype.Component;
+
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.qudoos.ecommerce.dtos.*;
 import com.qudoos.ecommerce.entities.*;
 import com.qudoos.ecommerce.repositories.*;
 
-@Component
+@Service
 public class WishListService {
 
     private final WishListRepository wishListRepository;
@@ -24,34 +27,45 @@ public class WishListService {
         this.productRepository = productRepository;
     }
 
+    @Transactional
     public String toggle(ToggleWishlistReqDto toggleWishlistReqDto) throws Exception {
-        Optional<UserEntity> user = userRepository.findById(toggleWishlistReqDto.getUserId());
-        if(user.isEmpty()){
-            throw new Exception("User not Exists");
+
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<WishListEntity> existingWishList = wishListRepository.findByUserEmailAndProductId(email,toggleWishlistReqDto.getProductId());
+
+        if(existingWishList.isPresent()){
+            wishListRepository.delete(existingWishList.get());
+
+        return "Removed from Wishlist";
+        }
+        else{
+            Optional<UserEntity> existingUser = userRepository.findByEmail(email);
+
+        if (existingUser.isEmpty()) {
+            throw new Exception("User does not exist");
         }
 
-        Optional<ProductEntity> product = productRepository.findById(toggleWishlistReqDto.getProductId());
-        if(product.isEmpty()){
-            throw new Exception("Product not Exists");
+        Optional<ProductEntity> existingProduct = productRepository.findById(toggleWishlistReqDto.getProductId());
+
+        if (existingProduct.isEmpty()) {
+            throw new Exception("Product does not exist");
         }
 
-        Optional<WishListEntity> existing = wishListRepository.findByUserIdAndProductId(toggleWishlistReqDto.getUserId(), toggleWishlistReqDto.getProductId());
+        WishListEntity wishListEntity = new WishListEntity();
 
-        if (existing.isPresent()) {
-            wishListRepository.deleteById(existing.get().getId());
-            return "Removed from Wishlist";
-        }
-        else {
-            WishListEntity wishList = new WishListEntity();
-            wishList.setUser(user.get());
-            wishList.setProduct(product.get());
-            wishListRepository.save(wishList);
-            return "Added to Wishlist";
-        }
+        wishListEntity.setUser(existingUser.get());
+        wishListEntity.setProduct(existingProduct.get());
+
+        wishListRepository.save(wishListEntity);
+
+        return "Added to Wishlist";
+    }
     }
 
-    public List<WishListResDto> getWishListByUserId(Long userId) {
-        List<WishListEntity> existingWishList=wishListRepository.findByUserId(userId);
+    @Transactional(readOnly = true)
+    public List<WishListResDto> getWishList() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<WishListEntity> existingWishList=wishListRepository.findByUserEmail(email);
                 return existingWishList.stream()
                 .map(this::response)
                 .collect(Collectors.toList());

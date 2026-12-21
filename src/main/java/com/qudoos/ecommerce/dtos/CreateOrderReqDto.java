@@ -10,9 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CreateOrderReqDto {
 
-    @NotNull(message = "UserId is required")
-    private Long userId;
-
     @NotNull(message = "AddressId is required")
     private Long addressId;
 

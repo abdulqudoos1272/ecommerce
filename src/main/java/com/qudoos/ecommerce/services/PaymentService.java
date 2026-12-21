@@ -2,7 +2,9 @@ package com.qudoos.ecommerce.services;
 
 import com.qudoos.ecommerce.advices.globalExceptionHandler;
 import com.qudoos.ecommerce.repositories.CartRepository;
-import org.springframework.stereotype.Repository;
+
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
 
 import com.qudoos.ecommerce.dtos.CreatePaymentReqDto;
 import com.qudoos.ecommerce.dtos.PaymentResReqDto;
@@ -20,7 +22,7 @@ import jakarta.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-@Repository
+@Service
 public class PaymentService {
     private final globalExceptionHandler globalExceptionHandler;
     private final PaymentRepository paymentRepository;
@@ -31,12 +33,15 @@ public class PaymentService {
         this.globalExceptionHandler = globalExceptionHandler;
     }
 
+    @Transactional
     public PaymentResReqDto create(CreatePaymentReqDto createPaymentReqDto)throws Exception{
-        Optional<OrderEntity> existingOrder=orderRepository.findById(createPaymentReqDto.getOrderId());
+
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<OrderEntity> existingOrder = orderRepository.findByIdAndUserEmail(createPaymentReqDto.getOrderId(), email);
         if(existingOrder.isEmpty()){
             throw new Exception("Oder not exists");
         }
-        Optional<PaymentEntity> existingPayment=paymentRepository.findOrderById(existingOrder.get().getId());
+        Optional<PaymentEntity> existingPayment=paymentRepository.findByOrderId(existingOrder.get().getId());
         if(existingPayment.isPresent()){
             throw new Exception("Payment already exists for this order");
         }
@@ -58,8 +63,11 @@ public class PaymentService {
         return response(paymentEntity);
     }
 
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public PaymentResReqDto getOrderById(Long orderId)throws Exception{
-        Optional<PaymentEntity> existingPayment=paymentRepository.findOrderById(orderId);
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        Optional<PaymentEntity> existingPayment = paymentRepository.findByOrderIdAndOrderUserEmail(orderId, email);
         if(existingPayment.isEmpty()){
             throw new Exception("Payment not exists against this order");
         }

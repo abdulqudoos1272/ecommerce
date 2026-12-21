@@ -1,6 +1,6 @@
 package com.qudoos.ecommerce.services;
 
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import com.qudoos.ecommerce.dtos.RoleResReqDto;
@@ -11,7 +11,7 @@ import com.qudoos.ecommerce.dtos.UpdateRoleReqDto;
 import com.qudoos.ecommerce.entities.RoleEntity;
 import com.qudoos.ecommerce.repositories.RoleRepository;
 
-@Component
+@Service
 public class RoleService {
     private final RoleRepository roleRepository;
     public RoleService(RoleRepository roleRepository){

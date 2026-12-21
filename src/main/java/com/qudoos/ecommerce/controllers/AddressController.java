@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -40,15 +41,8 @@ public class AddressController {
         return ResponseEntity.ok(apiResponse);
     }
 
-    @GetMapping("{id}")
-    public ResponseEntity<ApiResponse> getById(@PathVariable (name = "id") Long id) throws Exception{
-        AddressResReqDto exisAddressEntity=addressService.getById(id);
-        ApiResponse apiResponse=new ApiResponse(true,"Address against this id",exisAddressEntity);  
-        return ResponseEntity.ok(apiResponse); 
-    }
-
-    @DeleteMapping("{id}")
-    public ResponseEntity<ApiResponse> delete(@PathVariable (name = "id") long id)throws Exception{
+    @DeleteMapping("")
+    public ResponseEntity<ApiResponse> delete(@RequestParam("id") long id)throws Exception{
         addressService.delete(id);
         ApiResponse apiResponse = new ApiResponse(true,"Deleted Successfully",null);
         return ResponseEntity.ok(apiResponse);

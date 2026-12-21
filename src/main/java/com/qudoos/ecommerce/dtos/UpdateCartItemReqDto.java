@@ -16,5 +16,5 @@ public class UpdateCartItemReqDto {
 
     @NotNull(message = "Quantity is required")
     @Min(value = 1,message = "Select Quntity atleast 1")
-    private int quantity;    
+    private Integer quantity;    
 }

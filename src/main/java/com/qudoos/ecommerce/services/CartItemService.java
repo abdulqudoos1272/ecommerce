@@ -1,5 +1,7 @@
 package com.qudoos.ecommerce.services;
-import org.springframework.stereotype.Component;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
 
 import com.qudoos.ecommerce.dtos.CartItemResReqDto;
 import com.qudoos.ecommerce.dtos.CartResReqDto;
@@ -17,11 +19,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@Component
+@Service
 public class CartItemService {
-    private CartItemRepository cartItemRepository;
-    private CartService cartService;
-    private ProductRepository productRepository;
+    private final CartItemRepository cartItemRepository;
+    private final CartService cartService;
+    private final ProductRepository productRepository;
 
     public CartItemService(CartItemRepository cartItemRepository,CartService cartService,ProductRepository productRepository){
         this.cartItemRepository=cartItemRepository;
@@ -29,12 +31,16 @@ public class CartItemService {
         this.productRepository=productRepository;
     }
 
+    private String getCurrentUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    return authentication.getName();
+}
+
     @Transactional
     public CartItemResReqDto addToCart(CreateCartItemReqDto createCartItemReqDto)throws Exception{
-        CartEntity cartEntity=cartService.getOrCreate(createCartItemReqDto.getUserId());
+        CartEntity cartEntity=cartService.getOrCreate();
         Optional<ProductEntity> productEntity=productRepository.findById(createCartItemReqDto.getProductId());
-        if(productEntity.isPresent()){}
-        else{
+        if(productEntity.isEmpty()){
             throw new Exception("Product Cannot Exists");
         }
         Optional<CartItemEntity> existingCartItem = cartItemRepository.findByCartIdAndProductId(cartEntity.getId(),productEntity.get().getId());
@@ -62,8 +68,8 @@ public class CartItemService {
         return response(cartItemEntity);
     }
 
-    public CartResReqDto getCartByUserId(Long id)throws Exception{
-        CartEntity cart=cartService.getOrCreate(id);
+    public CartResReqDto getCart()throws Exception{
+        CartEntity cart=cartService.getOrCreate();
         List<CartItemEntity> existingCartItems=cartItemRepository.findByCartId(cart.getId());
         List<CartItemResReqDto> cartItems=existingCartItems.stream().map(this::response).collect(Collectors.toList());
         double subTotal=cartItems.stream().mapToDouble(CartItemResReqDto::getSubTotal).sum();
@@ -78,7 +84,7 @@ public class CartItemService {
 
     @Transactional
     public CartItemResReqDto update(UpdateCartItemReqDto updateCartItemReqDto) throws Exception{
-        Optional<CartItemEntity> existingCartItem=cartItemRepository.findById(updateCartItemReqDto.getId());
+        Optional<CartItemEntity> existingCartItem=cartItemRepository.findByIdAndCartUserEmail(updateCartItemReqDto.getId(),getCurrentUserEmail());
         if(existingCartItem.isEmpty()){
             throw new Exception("CartItem Cannot Exists");
         }
@@ -96,12 +102,12 @@ public class CartItemService {
     }
     
     public void delete(Long id)throws Exception{
-        Optional<CartItemEntity> existingCartItem=cartItemRepository.findById(id);
+        Optional<CartItemEntity> existingCartItem=cartItemRepository.findByIdAndCartUserEmail(id,getCurrentUserEmail());
         if(existingCartItem.isEmpty()){
             throw new Exception("Cart Item Cannot Exists");
         }
         else{
-            cartItemRepository.deleteById(id);
+            cartItemRepository.delete(existingCartItem.get());
         }
     }
     

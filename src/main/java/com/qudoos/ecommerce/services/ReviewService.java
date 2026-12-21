@@ -5,7 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.springframework.stereotype.Component;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
 
 import com.qudoos.ecommerce.dtos.CreateReviewReqDto;
 import com.qudoos.ecommerce.dtos.ReviewResReqDto;
@@ -17,7 +18,9 @@ import com.qudoos.ecommerce.repositories.ProductRepository;
 import com.qudoos.ecommerce.repositories.ReviewRepository;
 import com.qudoos.ecommerce.repositories.UserRepository;
 
-@Component
+import jakarta.transaction.Transactional;
+
+@Service
 public class ReviewService {
      private final ReviewRepository reviewRepository;
     private final UserRepository userRepository;
@@ -29,32 +32,36 @@ public class ReviewService {
         this.productRepository=productRepository;
         }  
 
-    public ReviewResReqDto createReview(CreateReviewReqDto createReviewReqDto)throws Exception{
-        Optional<UserEntity> user=userRepository.findById(createReviewReqDto.getUserId());
-        if(user.isEmpty()){
-            throw new Exception("User not Exists");
-        }
-        Optional<ProductEntity> product=productRepository.findById(createReviewReqDto.getProductId());
-        if(product.isEmpty()){
-            throw new Exception("Product not Exists");
-        }
-
-        Optional<ReviewEntity> existingReview=reviewRepository.findByUserIdAndProductId(createReviewReqDto.getUserId(), createReviewReqDto.getProductId());
-        if(existingReview.isPresent()){
+    @Transactional
+    public ReviewResReqDto createReview(CreateReviewReqDto createReviewReqDto) throws Exception {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<ReviewEntity> existingReview = reviewRepository.findByUserEmailAndProductId(email, createReviewReqDto.getProductId());
+        if (existingReview.isPresent()) {
             throw new Exception("Review Already Exists");
         }
+        Optional<UserEntity> user = userRepository.findByEmail(email);
+        if (user.isEmpty()) {
+            throw new Exception("User not Exists");
+        }
+        Optional<ProductEntity> product = productRepository.findById(createReviewReqDto.getProductId());
+        if (product.isEmpty()) {
+            throw new Exception("Product not Exists");
+        }
+        ReviewEntity reviewEntity = new ReviewEntity();
 
-        ReviewEntity reviewEntity=new ReviewEntity();
         reviewEntity.setUser(user.get());
         reviewEntity.setProduct(product.get());
         reviewEntity.setRating(createReviewReqDto.getRating());
         reviewEntity.setComment(createReviewReqDto.getComment());
-        reviewEntity=reviewRepository.save(reviewEntity);
+
+        reviewEntity = reviewRepository.save(reviewEntity);
+
         return response(reviewEntity);
     }
 
     public ReviewResReqDto updateReview(UpdateReviewReqDto updateReviewReqDto)throws Exception{
-        Optional<ReviewEntity> existingReview=reviewRepository.findById(updateReviewReqDto.getId());
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<ReviewEntity> existingReview=reviewRepository.findByIdAndUserEmail(updateReviewReqDto.getId(), email);
         if(existingReview.isEmpty()){
             throw new Exception("Review not Exists");
         }
@@ -81,23 +88,22 @@ public class ReviewService {
         return existingReviews.stream().map(this::response).collect(Collectors.toList());
     }
 
-    public List<ReviewResReqDto> getReviewsByUserId(Long userId)throws Exception{
-        Optional<UserEntity> user=userRepository.findById(userId);
-        if(user.isEmpty()){
-            throw new Exception("User not Exists");
-        }
-        List<ReviewEntity> existingReview=reviewRepository.findByUserId(userId);
-        return existingReview.stream().map(this::response).collect(Collectors.toList());
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public List<ReviewResReqDto> getMyReviews()throws Exception{
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<ReviewEntity> existingReviews =reviewRepository.findByUserEmail(email);
+        return existingReviews.stream().map(this::response).collect(Collectors.toList());
     }
 
-    public void delete(Long id) throws Exception{
-        Optional<ReviewEntity> existingReview=reviewRepository.findById(id);
-        if(existingReview.isEmpty()){
+    @Transactional
+    public void delete(Long id) throws Exception {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<ReviewEntity> existingReview = reviewRepository.findByIdAndUserEmail(id, email);
+        if (existingReview.isEmpty()) {
             throw new Exception("Review not Exists");
         }
-        else{
-            reviewRepository.deleteById(id);
-            return;
+        else {
+            reviewRepository.delete(existingReview.get());
         }
     }
 

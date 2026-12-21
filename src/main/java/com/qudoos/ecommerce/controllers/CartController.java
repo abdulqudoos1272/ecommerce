@@ -1,6 +1,7 @@
 package com.qudoos.ecommerce.controllers;
 
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.qudoos.ecommerce.dtos.CartItemResReqDto;
@@ -37,9 +38,9 @@ public class CartController {
         return ResponseEntity.ok(apiResponse);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse> getById(@PathVariable (name = "id")Long id)throws Exception{
-        CartResReqDto cartResReqDto=cartItemService.getCartByUserId(id);
+    @GetMapping("")
+    public ResponseEntity<ApiResponse> getCart()throws Exception{
+        CartResReqDto cartResReqDto=cartItemService.getCart();
         ApiResponse apiResponse=new ApiResponse(true,"Cart Against UserId you enter",cartResReqDto);
         return ResponseEntity.ok(apiResponse);
     }
@@ -51,8 +52,8 @@ public class CartController {
         return ResponseEntity.ok(apiResponse);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse> delete(@PathVariable (name = "id") Long id) throws Exception{
+    @DeleteMapping("/item")
+    public ResponseEntity<ApiResponse> delete(@RequestParam("id") Long id)throws Exception{
         cartItemService.delete(id);
         ApiResponse apiResponse=new ApiResponse(true,"Cartitem removed sucessfully",null);
         return ResponseEntity.ok(apiResponse);
